@@ -59,6 +59,7 @@ func main() {
 		v1.GET("/categories", cycleHandler.GetCategories)
 		v1.POST("/cycles", cycleHandler.CreateCycle)
 		v1.GET("/cycles/active", cycleHandler.GetActiveCycle)
+		v1.PATCH("/cycles/active", cycleHandler.UpdateActiveCycle)
 
 		// Tagihan Wajib (Fixed Bills)
 		v1.POST("/bills", financeHandler.AddFixedBill)

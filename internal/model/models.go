@@ -44,10 +44,17 @@ type Transaction struct {
 // --- Request DTOs (Input JSON dari Client) ---
 
 type CreateCycleRequest struct {
-	Title       string `json:"title" binding:"required,max=100"`
-	TotalBudget int64  `json:"total_budget" binding:"required,gt=0"`
-	StartDate   string `json:"start_date" binding:"required"` // Contoh: "2026-12-01"
-	EndDate     string `json:"end_date" binding:"required"`   // Contoh: "2026-12-30"
+	Title        string `json:"title" binding:"required,max=100"`
+	TotalBudget  int64  `json:"total_budget" binding:"required,gt=0"`
+	StartDate    string `json:"start_date"`    // Opsional; jika kosong otomatis hari ini (WIB)
+	EndDate      string `json:"end_date"`      // Opsional jika duration_days diisi
+	DurationDays int    `json:"duration_days"` // Contoh: 7, 14, 30
+}
+
+type UpdateCycleRequest struct {
+	Title        *string `json:"title"`
+	TotalBudget  *int64  `json:"total_budget"`
+	DurationDays *int    `json:"duration_days"`
 }
 
 type CreateFixedBillRequest struct {

@@ -36,7 +36,7 @@ func (h *CycleHandler) CreateCycle(c *gin.Context) {
 	}
 
 	cycle, err := h.svc.CreateCycle(c.Request.Context(), req)
-	if errors.Is(err, service.ErrInvalidDate) {
+	if errors.Is(err, service.ErrInvalidDate) || errors.Is(err, service.ErrInvalidInput) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -46,6 +46,30 @@ func (h *CycleHandler) CreateCycle(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, gin.H{"data": cycle})
+}
+
+func (h *CycleHandler) UpdateActiveCycle(c *gin.Context) {
+	var req model.UpdateCycleRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	cycle, err := h.svc.UpdateActiveCycle(c.Request.Context(), req)
+	if errors.Is(err, repository.ErrNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "belum ada siklus budget aktif"})
+		return
+	}
+	if errors.Is(err, service.ErrInvalidInput) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "gagal memperbarui siklus budget"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": cycle})
 }
 
 func (h *CycleHandler) GetActiveCycle(c *gin.Context) {

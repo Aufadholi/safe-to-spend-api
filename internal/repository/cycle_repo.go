@@ -115,3 +115,33 @@ func (r *CycleRepository) GetActiveCycle(ctx context.Context) (*model.BudgetCycl
 	cycle.EndDate = endDB.Format("2006-01-02")
 	return &cycle, nil
 }
+
+func (r *CycleRepository) UpdateActiveCycle(ctx context.Context, cycleID int64, title string, totalBudget int64, endDate time.Time) (*model.BudgetCycle, error) {
+	var cycle model.BudgetCycle
+	var startDB, endDB time.Time
+
+	err := r.db.QueryRow(ctx, `
+		UPDATE budget_cycles
+		SET title = $1, total_budget = $2, end_date = $3
+		WHERE id = $4 AND is_active = TRUE
+		RETURNING id, title, total_budget, start_date, end_date, is_active, created_at
+	`, title, totalBudget, endDate, cycleID).Scan(
+		&cycle.ID,
+		&cycle.Title,
+		&cycle.TotalBudget,
+		&startDB,
+		&endDB,
+		&cycle.IsActive,
+		&cycle.CreatedAt,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	cycle.StartDate = startDB.Format("2006-01-02")
+	cycle.EndDate = endDB.Format("2006-01-02")
+	return &cycle, nil
+}
