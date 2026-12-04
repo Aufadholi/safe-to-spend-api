@@ -80,7 +80,7 @@ func main() {
 	}
 
 	log.Printf("Server berjalan di http://localhost:%s", cfg.Port)
-	if err := router.Run(":" + cfg.Port); err != nil {
+	if err := router.Run("0.0.0.0:" + cfg.Port); err != nil {
 		log.Fatalf("Gagal menjalankan server: %v", err)
 	}
 }
